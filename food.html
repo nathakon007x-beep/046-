@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>ร้านอาหารแนะนำ | เที่ยวบ้านเรา</title>
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<style>
+        body {
+            background: #ffffff;
+            color: #212121;
+        }
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 35px 18px 50px;
+        }
+        .page-heading {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .page-heading h1 {
+            color: #6a1b9a;
+            font-weight: 700;
+        }
+        .search-panel {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.07);
+            margin-bottom: 35px;
+        }
+        .district-section {
+            margin-bottom: 38px;
+            scroll-margin-top: 20px;
+        }
+        .district-title {
+            color: #6a1b9a;
+            font-weight: 700;
+            border-left: 5px solid #6a1b9a;
+            padding-left: 13px;
+            margin-bottom: 18px;
+        }
+        .place-card {
+            height: 100%;
+            border: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .place-image {
+            width: 100%;
+            height: 360px;
+            background: #f3edf7;
+            overflow: hidden;
+        }
+        .place-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .place-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 18px rgba(0,0,0,.11);
+        }
+        .place-card .card-body {
+            padding: 24px 28px;
+        }
+        .place-card h3 {
+            font-size: 1.45rem;
+        }
+        .place-card .card-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+        .district-section .row {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        .district-section .row > div {
+            width: 100%;
+        }
+        @media (max-width: 768px) {
+            .place-image { height: 240px; }
+            .place-card .card-body { padding: 18px; }
+        }
+        .place-card h3 {
+            color: #6a1b9a;
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+        .detail-heading {
+            color: #6a1b9a;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .place-points {
+            line-height: 1.8;
+            margin-bottom: 12px;
+            padding-left: 1.4rem;
+        }
+        .district-badge {
+            background: #f3e5f5;
+            color: #6a1b9a;
+            font-weight: 600;
+        }
+        .empty-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        /* Google Maps ขนาดเล็กซ้อนมุมขวาล่างของภาพ */
+        .place-image {
+            position: relative;
+        }
+        .place-map {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            width: 190px;
+            height: 132px;
+            z-index: 2;
+            background: #fff;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 14px rgba(0,0,0,.28);
+        }
+        .place-map iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .place-map-label {
+            position: absolute;
+            left: 5px;
+            top: 5px;
+            z-index: 3;
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: rgba(255,255,255,.94);
+            color: #6a1b9a;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+        @media (max-width: 768px) {
+            .place-map { width: 138px; height: 98px; right: 9px; bottom: 9px; }
+            .place-map-label { font-size: 10px; }
+        }
+    
+        /* ใช้ฟอนต์หลักจาก style.css และปรับ Bootstrap ให้เข้ากับธีม */
+        body {
+            --bs-body-color: #212121;
+            --bs-body-bg: #ffffff;
+        }
+        .place-card, .form-select, .form-text, .district-badge {
+            font-family: inherit;
+        }
+        .place-card, .form-select {
+            color: inherit;
+        }
+        .form-label { color: #6a1b9a; }
+        .form-select:focus {
+            border-color: #6a1b9a;
+            box-shadow: 0 0 0 .25rem rgba(106, 27, 154, .15);
+        }
+        .page-heading .text-secondary, .form-text {
+            color: #6a1b9a !important;
+        }
+        </style>
+
+<style>
+/* สีตัวอักษรร่วมกันทั้งเว็บไซต์ */
+body { color: #212121; }
+main, main p, main li, main .card-text, main input, main select, main textarea, main .place-card { color: #212121; }
+main h1, main h2, main h3, main h4, main h5, main h6, main label, main .district-badge, main .place-map-label, main .form-text, main .page-heading .text-secondary, main .login-description { color: #6a1b9a !important; }
+main .button, main .login-button, main .show-password { background-color: #6a1b9a; color: #ffffff; }
+header nav a { color: #ffffff; }
+header nav a:hover, header nav a[aria-current="page"] { background-color: #f3e5f5; color: #6a1b9a; }
+main .error-message { color: #721c24; }
+main .success-message, main .success-message p { color: #155724; }
+main input, main select, main button { font-family: inherit; }
+</style>
+
+<style>
+main a.btn[href="places.html"] {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #6a1b9a;
+    --bs-btn-border-color: #6a1b9a;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #55157c;
+    --bs-btn-hover-border-color: #55157c;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #55157c;
+    --bs-btn-active-border-color: #55157c;
+    --bs-btn-focus-shadow-rgb: 106, 27, 154;
+    color: #fff;
+}
+</style>
+</head>
+<body>
+<header>
+<p class="site-name">เที่ยวบ้านเรา</p>
+<nav aria-label="เมนูหลัก">
+<ul>
+<li><a href="index.html">หน้าแรก</a></li>
+<li><a href="places.html">ที่เที่ยว</a></li>
+<li><a aria-current="page" href="food.html">อาหาร</a></li>
+<li><a href="plan.html">วางแผนเที่ยว</a></li>
+<li><a href="travel.html">ข้อมูลการเดินทาง</a></li>
+<li><a href="login.html">เข้าสู่ระบบ</a></li>
+</ul>
+</nav>
+</header>
+<main>
+<div class="page-heading">
+<h1>ร้านอาหารแนะนำจังหวัดประจวบคีรีขันธ์</h1>
+<p class="text-secondary mb-0">เลือกอำเภอเพื่อค้นหาและดูร้านอาหารแนะนำของแต่ละพื้นที่</p>
+</div>
+<!-- ช่องค้นหาแบบเลือกอำเภอด้วย Bootstrap -->
+<div class="search-panel">
+<label class="form-label fw-bold" for="districtSelect">ค้นหาตามอำเภอ</label>
+<select class="form-select form-select-lg" id="districtSelect">
+<option value="all">แสดงทุกอำเภอ</option>
+<option value="hua-hin">อำเภอหัวหิน</option>
+<option value="pran-buri">อำเภอปราณบุรี</option>
+<option value="sam-roi-yot">อำเภอสามร้อยยอด</option>
+<option value="kui-buri">อำเภอกุยบุรี</option>
+<option value="mueang">อำเภอเมืองประจวบคีรีขันธ์</option>
+<option value="thap-sakae">อำเภอทับสะแก</option>
+<option value="bang-saphan">อำเภอบางสะพาน</option>
+<option value="bang-saphan-noi">อำเภอบางสะพานน้อย</option>
+</select>
+<div class="form-text">เมื่อเลือกอำเภอ ระบบจะแสดงเฉพาะร้านอาหารแนะนำในอำเภอนั้น</div>
+</div>
+<!-- ใส่รูปภาพในโฟลเดอร์ images โดยตั้งชื่อไฟล์ตามชื่อร้าน เช่น images/โกหมาก หัวหิน.jpg -->
+<div id="districtContainer">
+<section class="district-section" data-district="hua-hin">
+<h2 class="district-title">1. อำเภอหัวหิน</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="ตำบลหัวหิน อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="โกหมาก หัวหิน" onerror="this.style.display='none'" src="images/โกหมาก หัวหิน.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+<h3>โกหมาก หัวหิน</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารไทยและอาหารทะเล เน้นรสชาติเข้มข้น มีอาหารสูตรเฉพาะของร้าน เหมาะสำหรับรับประทานอาหารเป็นครอบครัว</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">ตำบลหัวหิน อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">หมูโกหมาก หมูสามชั้นทอด กุ้งผัดกะปิสะตอ ปลากะพงทอดกระเทียมพริกไทย</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="ถนนเดชานุชิต ตำบลหัวหิน อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="เจ๊กเปี๊ยะ" onerror="this.style.display='none'" src="images/เจ๊กเปี๊ยะ.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+<h3>เจ๊กเปี๊ยะ</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารเก่าแก่ของหัวหิน มีบรรยากาศแบบดั้งเดิม สะท้อนวิถีชีวิตของชุมชนเมืองหัวหิน</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">ถนนเดชานุชิต ตำบลหัวหิน อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ข้าวต้มปลา โจ๊ก ก๋วยเตี๋ยว หมูสะเต๊ะ</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="สบายสบาย ซีฟู้ด" onerror="this.style.display='none'" src="images/สบายสบาย ซีฟู้ด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+<h3>สบายสบาย ซีฟู้ด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">เน้นอาหารไทยและอาหารทะเล เหมาะสำหรับรับประทานอาหารร่วมกับครอบครัวและกลุ่มเพื่อน</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์ (ยังไม่ยืนยันพิกัด)</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ปลากะพงทอดน้ำปลา กุ้งอบวุ้นเส้น ต้มยำทะเล</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="บ้านครูส่วน by ปลา" onerror="this.style.display='none'" src="images/บ้านครูส่วน by ปลา.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+<h3>บ้านครูส่วน by ปลา</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารไทยพื้นบ้านที่เน้นรสชาติแบบดั้งเดิมและอาหารใต้</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอหัวหิน จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">แกงส้ม กุ้งผัดสะตอ ใบเหลียงผัดไข่</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="pran-buri">
+<h2 class="district-title">2. อำเภอปราณบุรี</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="169/18 หมู่ 3 ถนนปากน้ำปราณ ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์ 77220">
+<div class="place-image"><img alt="อุดมโภชนา" onerror="this.style.display='none'" src="images/อุดมโภชนา.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+<h3>อุดมโภชนา</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลเก่าแก่ของปราณบุรี ตั้งอยู่ริมชายทะเล มีบรรยากาศโปร่งสบาย สามารถชมวิวทะเลระหว่างรับประทานอาหาร</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">169/18 หมู่ 3 ถนนปากน้ำปราณ ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์ 77220</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ปลาหมึกแดดเดียว ปูม้านึ่ง กุ้งเผา หอยเชลล์ผัดฉ่า</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวเจ๊แมว" onerror="this.style.display='none'" src="images/ครัวเจ๊แมว.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+<h3>ครัวเจ๊แมว</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลพื้นบ้าน เน้นวัตถุดิบสดและการปรุงรสแบบไทย มีเมนูอาหารทะเลให้เลือกหลากหลาย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ปลาลิ้นหมาทอดราดน้ำปลา น้ำพริกไข่ปู เนื้อปูผัดต้นหอม หมึกต้มหวาน</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="483/32 หมู่ 2 ซอยผาสุกวานิชย์ 16 ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์ 77220">
+<div class="place-image"><img alt="ครัวแจ๋ว ปากน้ำปราณ" onerror="this.style.display='none'" src="images/ครัวแจ๋ว ปากน้ำปราณ.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+<h3>ครัวแจ๋ว ปากน้ำปราณ</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารพื้นบ้านภายในชุมชนปากน้ำปราณ เน้นอาหารไทยและอาหารทะเลในบรรยากาศเป็นกันเอง</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">483/32 หมู่ 2 ซอยผาสุกวานิชย์ 16 ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์ 77220</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ปลาหมึกแดดเดียว ยำวุ้นเส้นกุ้ง ปลาหมึกทอดกระเทียม ทอดมันปลากราย</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="277/2 หมู่ 2 ถนนปากน้ำปราณ ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="OX Seafood" onerror="this.style.display='none'" src="images/OX Seafood.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+<h3>OX Seafood</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลที่มีเมนูหลากหลาย ทั้งอาหารประเภทนึ่ง ทอด ย่าง และแกง</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">277/2 หมู่ 2 ถนนปากน้ำปราณ ตำบลปากน้ำปราณ อำเภอปราณบุรี จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">หมึกแดดเดียว ปูม้านึ่ง แกงส้มไข่ปลาริวกิว กุ้งใหญ่เผา</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="sam-roi-yot">
+<h2 class="district-title">3. อำเภอสามร้อยยอด</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวลัดดา" onerror="this.style.display='none'" src="images/ครัวลัดดา.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+<h3>ครัวลัดดา</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">เน้นวัตถุดิบอาหารทะเลจากชาวประมงในพื้นที่ รวมถึงปลาที่เจ้าของร้านตกเอง</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ต้มยำกุ้งน้ำข้น ปลาหมึกทอด ปูผัดผงกะหรี่</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ใจเย็น เป็ดไฟแดง" onerror="this.style.display='none'" src="images/ใจเย็น เป็ดไฟแดง.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+<h3>ใจเย็น เป็ดไฟแดง</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">โดดเด่นด้วยเมนูเป็ดไฟแดงและอาหารไทยรสจัดจ้าน มีทั้งอาหารประเภทเนื้อสัตว์และอาหารทะเล</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">เป็ดไฟแดง กุ้งกระเทียม ต้มยำปลากะพงน้ำข้น เต้าหู้น้ำแดง</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ป้าเอื้องป้าอิ้ง" onerror="this.style.display='none'" src="images/ป้าเอื้องป้าอิ้ง.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+<h3>ป้าเอื้องป้าอิ้ง</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลสไตล์พื้นบ้าน เน้นวัตถุดิบจากทะเลและการปรุงรสแบบไทย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">กั้งกระดานทอดกระเทียม ปลาเก๋านึ่งซีอิ๊ว กุ้งอบเกลือ</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ร้านอาหารจิ๋ม-แดง" onerror="this.style.display='none'" src="images/ร้านอาหารจิ๋ม-แดง.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+<h3>ร้านอาหารจิ๋ม-แดง</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเล เหมาะสำหรับนักท่องเที่ยวที่ต้องการแวะรับประทานอาหารระหว่างเดินทางท่องเที่ยว</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอสามร้อยยอด จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ปลาทอด กุ้งผัดเครื่องแกง ต้มยำทะเล</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="kui-buri">
+<h2 class="district-title">4. อำเภอกุยบุรี</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="บริเวณหาดถ้ำไทร จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="หาดถ้ำไทรซีฟู้ด เชฟบอย" onerror="this.style.display='none'" src="images/หาดถ้ำไทรซีฟู้ด เชฟบอย.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+<h3>หาดถ้ำไทรซีฟู้ด เชฟบอย</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">เน้นอาหารทะเลและอาหารพื้นบ้านที่ปรุงด้วยสมุนไพรและเครื่องแกงไทย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">บริเวณหาดถ้ำไทร จังหวัดประจวบคีรีขันธ์ (ควรตรวจสอบเขตอำเภออีกครั้ง)</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">หมึกแดดเดียว ปลาทรายทอดกระเทียม แกงเผ็ดปูใบชะคราม ปลากะพงทอดน้ำปลา</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอกุยบุรี จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="อ่าวไทยซีฟู้ด" onerror="this.style.display='none'" src="images/อ่าวไทยซีฟู้ด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+<h3>อ่าวไทยซีฟู้ด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">เน้นอาหารทะเลหลากหลายประเภท เหมาะสำหรับการรับประทานอาหารร่วมกันเป็นครอบครัว</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอกุยบุรี จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ข้าวผัดปู ปูนึ่ง ต้มยำทะเล หมึกไข่ทอดกระเทียม</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอกุยบุรี จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ริมคลองซีฟู้ด" onerror="this.style.display='none'" src="images/ริมคลองซีฟู้ด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+<h3>ริมคลองซีฟู้ด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารไทยและอาหารทะเลรสจัดจ้าน มีทั้งเมนูต้ม ผัด ทอด และยำ</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอกุยบุรี จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">หมึกแดดเดียว ฉู่ฉี่กุ้ง ต้มยำรวมมิตร</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ยกซด ซีฟู้ด" onerror="this.style.display='none'" src="images/ยกซด ซีฟู้ด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+<h3>ยกซด ซีฟู้ด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารสไตล์ซีฟู้ด เน้นอาหารทะเลและอาหารไทย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">จังหวัดประจวบคีรีขันธ์ (ยังไม่ยืนยันเขตอำเภอ)</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ปลากะพงทอดน้ำปลา ยำวุ้นเส้นทะเล ปูนิ่มผัดผงกะหรี่ โป๊ะแตก</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="mueang">
+<h2 class="district-title">5. อำเภอเมืองประจวบคีรีขันธ์</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="72 ถนนเลียบชายทะเลอ่าวประจวบ ตำบลประจวบคีรีขันธ์ อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวลุงหมึก ป้าหลอด" onerror="this.style.display='none'" src="images/ครัวลุงหมึก ป้าหลอด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+<h3>ครัวลุงหมึก ป้าหลอด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลริมอ่าวประจวบ บรรยากาศเป็นกันเอง สามารถชมวิวทะเลระหว่างรับประทานอาหาร</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">72 ถนนเลียบชายทะเลอ่าวประจวบ ตำบลประจวบคีรีขันธ์ อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ปูผัดผงกะหรี่ ปลาหมึกแดดเดียว ปลาหมึกไข่นึ่งมะนาว ปลาทรายทอดกระเทียม</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ทะเลรับลม" onerror="this.style.display='none'" src="images/ทะเลรับลม.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+<h3>ทะเลรับลม</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลที่มีบรรยากาศผ่อนคลาย เหมาะสำหรับนั่งรับประทานอาหารและพักผ่อนระหว่างการท่องเที่ยว</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ต้มยำทะเล ใบเหลียงผัดไข่ อาหารทะเลตามฤดูกาล</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="แพทหัวกุญแจซีฟู้ด" onerror="this.style.display='none'" src="images/แพทหัวกุญแจซีฟู้ด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+<h3>แพทหัวกุญแจซีฟู้ด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">เน้นเมนูซีฟู้ดและอาหารไทย มีวัตถุดิบอาหารทะเลให้เลือกรับประทานหลากหลาย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">หอยเชลล์ ปลาหมึกผัดซอส กุ้งทอดกระเทียม</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวหัวบ้าน" onerror="this.style.display='none'" src="images/ครัวหัวบ้าน.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+<h3>ครัวหัวบ้าน</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารไทยสไตล์พื้นบ้าน เน้นอาหารที่รับประทานง่ายและอาหารทะเลปรุงรสแบบไทย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอเมืองประจวบคีรีขันธ์ จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ต้มยำปลา ปลาทอดน้ำปลา อาหารทะเลผัดฉ่า</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="thap-sakae">
+<h2 class="district-title">6. อำเภอทับสะแก</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ร้านปลาทะเล" onerror="this.style.display='none'" src="images/ร้านปลาทะเล.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+<h3>ร้านปลาทะเล</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">เน้นวัตถุดิบจากทะเล มีอาหารไทยให้เลือกรับประทานหลายประเภท เหมาะสำหรับครอบครัวและนักท่องเที่ยว</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ต้มยำรวมทะเลน้ำข้น ทอดมันกุ้ง ยำรวมมิตรทะเล</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวทองสุข BY จี๋ จ๋า จ๊ะ" onerror="this.style.display='none'" src="images/ครัวทองสุข BY จี๋ จ๋า จ๊ะ.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+<h3>ครัวทองสุข BY จี๋ จ๋า จ๊ะ</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารไทยและอาหารทะเลที่เน้นการปรุงรสแบบพื้นบ้าน เหมาะสำหรับรับประทานอาหารร่วมกันเป็นกลุ่ม</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ปลากะพงทอดน้ำปลา ต้มยำทะเล กุ้งผัดผงกะหรี่</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวป้าแหลวซีฟู้ด" onerror="this.style.display='none'" src="images/ครัวป้าแหลวซีฟู้ด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+<h3>ครัวป้าแหลวซีฟู้ด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารสไตล์พื้นบ้านที่เน้นเมนูอาหารทะเลและอาหารไทยรสชาติเข้มข้น</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์ (ยังไม่ยืนยันพิกัด)</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ปูผัดผงกะหรี่ ปลากะพงนึ่งมะนาว อาหารทะเลผัดฉ่า</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ร้านอาหารซ้งทับสะแก" onerror="this.style.display='none'" src="images/ร้านอาหารซ้งทับสะแก.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+<h3>ร้านอาหารซ้งทับสะแก</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารไทยที่มีทั้งอาหารพื้นบ้านและอาหารทะเล เหมาะสำหรับแวะรับประทานอาหารระหว่างการเดินทาง</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอทับสะแก จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">แกงเหลืองปลากะพงยอดมะพร้าว ผัดผักบุ้งหมูกรอบ หมึกชุบแป้งทอดกระเทียม</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="bang-saphan">
+<h2 class="district-title">7. อำเภอบางสะพาน</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="151/1 หมู่ 3 ถนนเลียบชายหาดบ้านกรูด ตำบลธงชัย อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์ 77190">
+<div class="place-image"><img alt="ปลาทูซีฟู้ด บ้านกรูด" onerror="this.style.display='none'" src="images/ปลาทูซีฟู้ด บ้านกรูด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+<h3>ปลาทูซีฟู้ด บ้านกรูด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารริมชายหาดบ้านกรูด สามารถชมวิวทะเลระหว่างรับประทานอาหาร มีเมนูปลาทูและอาหารทะเลหลากหลาย</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">151/1 หมู่ 3 ถนนเลียบชายหาดบ้านกรูด ตำบลธงชัย อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์ 77190</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ยำปลาทูฟู ฉู่ฉี่ปลาทู ปลาหมึกแดดเดียว กุ้งราดซอสมะขาม</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="217 ตำบลธงชัย อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวการัณย์สุข หาดบ้านกรูด" onerror="this.style.display='none'" src="images/ครัวการัณย์สุข หาดบ้านกรูด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+<h3>ครัวการัณย์สุข หาดบ้านกรูด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารภายในการัณย์สุขรีสอร์ท ตั้งอยู่ริมชายหาดบ้านกรูด มีบรรยากาศสบาย ๆ สามารถชมวิวชายหาดได้</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">217 ตำบลธงชัย อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ไข่ตุ๋นหม้อไฟทะเล ฉู่ฉี่ปลาทู ลวกจิ้มรวมมิตรทะเล ใบเหลียงทอดกรอบซอสต้มยำ</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="124 ตำบลธงชัย อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์ 77190">
+<div class="place-image"><img alt="หนูโภชนา" onerror="this.style.display='none'" src="images/หนูโภชนา.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+<h3>หนูโภชนา</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลบริเวณหาดบ้านกรูด เน้นอาหารทะเลและอาหารพื้นบ้านในบรรยากาศเป็นกันเอง</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">124 ตำบลธงชัย อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์ 77190</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">เอ็นหอยผัดฉ่า ปลาทอดราดน้ำปลา ยำผักกูด แกงส้มปูหน่อไม้ดอง</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ไอทะเล" onerror="this.style.display='none'" src="images/ไอทะเล.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+<h3>ไอทะเล</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารที่เน้นเมนูซีฟู้ดและอาหารไทย มีเมนูสำหรับรับประทานร่วมกันเป็นกลุ่ม</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอบางสะพาน จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ยำไอทะเล ต้มยำทะเล ฉู่ฉี่กุ้ง กุ้งอบวุ้นเส้น</p></div>
+</article>
+</div>
+</div>
+</section><section class="district-section" data-district="bang-saphan-noi">
+<h2 class="district-title">8. อำเภอบางสะพานน้อย</h2>
+<div class="row g-3">
+<div class="col-12">
+<article class="card place-card" data-address="อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ล้านเรื่องเล by เจ๊แสง" onerror="this.style.display='none'" src="images/ล้านเรื่องเล by เจ๊แสง.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+<h3>ล้านเรื่องเล by เจ๊แสง</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารทะเลที่เน้นเมนูรสจัดจ้าน มีการนำวัตถุดิบจากทะเลมาประกอบอาหารทั้งแบบไทยพื้นบ้านและเมนูประยุกต์</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">กุ้งเผา หมึกนึ่งมะนาว กุ้งคั่วพริกเกลือ</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวจี๊ดจ๊าด" onerror="this.style.display='none'" src="images/ครัวจี๊ดจ๊าด.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+<h3>ครัวจี๊ดจ๊าด</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">มีเมนูหลากหลาย ทั้งอาหารไทย อาหารทะเล อาหารตามสั่ง อาหารอีสาน รวมถึงขนมหวานและเครื่องดื่ม</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูแนะนำ</h4><p class="card-text mb-0">ออส่วนหอยนางรม ปูนิ่มทอดกระเทียม ปลาอินทรีย์ทอดน้ำปลา ทอดมันกุ้ง</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="ครัวโอนัน" onerror="this.style.display='none'" src="images/ครัวโอนัน.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+<h3>ครัวโอนัน</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารสไตล์พื้นบ้านที่เน้นอาหารไทยและอาหารทะเล เหมาะสำหรับแวะรับประทานอาหารระหว่างการท่องเที่ยว</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์ (ยังไม่ยืนยันพิกัด)</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ปลาทอดน้ำปลา กุ้งทอดกระเทียม ต้มยำทะเล</p></div>
+</article>
+</div> <div class="col-12">
+<article class="card place-card" data-address="อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์">
+<div class="place-image"><img alt="Cafe Fishery" onerror="this.style.display='none'" src="images/Cafe Fishery.jpg"/></div>
+<div class="card-body">
+<span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+<h3>Cafe Fishery</h3>
+
+
+<h4 class="detail-heading">จุดเด่นของร้าน</h4><p class="card-text mb-0">ร้านอาหารสไตล์คาเฟ่ เหมาะสำหรับนักท่องเที่ยวที่ต้องการแวะรับประทานอาหารและพักผ่อนระหว่างการเดินทาง</p><h4 class="detail-heading">ที่อยู่ร้าน</h4><p class="card-text mb-0">อำเภอบางสะพานน้อย จังหวัดประจวบคีรีขันธ์</p><h4 class="detail-heading">เมนูน่าลอง</h4><p class="card-text mb-0">ข้าวผัดทะเล ต้มยำทะเล อาหารทะเลปรุงสด</p></div>
+</article>
+</div>
+</div>
+</section>
+</div>
+<div class="empty-message" id="emptyMessage">ไม่พบข้อมูลอำเภอที่เลือก</div>
+<div class="text-center mt-4">
+<a class="btn btn-primary btn-lg" href="places.html">กลับไปดูแหล่งที่เที่ยว</a>
+</div>
+</main>
+<footer>
+<p>นายณฐกร นาคประเสริฐ 67219100046 | ใบงานฝึกปฏิบัติวิชาการสร้างเว็บไซต์ทางธุรกิจ</p>
+</footer>
+<script>
+    const districtSelect = document.getElementById('districtSelect');
+    const districtSections = document.querySelectorAll('.district-section');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    districtSelect.addEventListener('change', function () {
+        const selectedDistrict = this.value;
+        let visibleCount = 0;
+
+        districtSections.forEach(function (section) {
+            const isVisible = selectedDistrict === 'all' ||
+                              section.dataset.district === selectedDistrict;
+
+            section.style.display = isVisible ? '' : 'none';
+
+            if (isVisible) {
+                visibleCount++;
+            }
+        });
+
+        emptyMessage.style.display = visibleCount === 0 ? 'block' : 'none';
+
+        // เลื่อนกลับไปยังส่วนรายการเมื่อเลือกอำเภอ
+        if (selectedDistrict !== 'all') {
+            const selectedSection = document.querySelector(
+                '.district-section[data-district="' + selectedDistrict + '"]'
+            );
+            if (selectedSection) {
+                selectedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    });
+</script>
+<script>
+    // สร้างแผนที่ Google Maps ให้แต่ละสถานที่โดยใช้ชื่อสถานที่และอำเภอ
+    document.querySelectorAll('.place-card').forEach(function (card) {
+        const imageBox = card.querySelector('.place-image');
+        const placeName = card.querySelector('.card-body h3')?.textContent.trim();
+        const districtName = card.querySelector('.district-badge')?.textContent.trim();
+        if (!imageBox || !placeName) return;
+
+        const searchText = placeName + ' ' + (card.dataset.address || districtName || '') + ' ประเทศไทย';
+        const encodedQuery = encodeURIComponent(searchText);
+        const mapBox = document.createElement('div');
+        mapBox.className = 'place-map';
+        mapBox.innerHTML =
+            '<span class="place-map-label">Google Maps</span>' +
+            '<iframe loading="lazy" title="แผนที่ ' + placeName.replace(/[&<>"']/g, '') + '" ' +
+            'referrerpolicy="no-referrer-when-downgrade" ' +
+            'src="https://maps.google.com/maps?q=' + encodedQuery + '&output=embed"></iframe>';
+        imageBox.appendChild(mapBox);
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

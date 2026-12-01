@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>แหล่งท่องเที่ยว | เที่ยวบ้านเรา</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #ffffff;
+            color: #212121;
+        }
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 35px 18px 50px;
+        }
+        .page-heading {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .page-heading h1 {
+            color: #6a1b9a;
+            font-weight: 700;
+        }
+        .search-panel {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.07);
+            margin-bottom: 35px;
+        }
+        .district-section {
+            margin-bottom: 38px;
+            scroll-margin-top: 20px;
+        }
+        .district-title {
+            color: #6a1b9a;
+            font-weight: 700;
+            border-left: 5px solid #6a1b9a;
+            padding-left: 13px;
+            margin-bottom: 18px;
+        }
+        .place-card {
+            height: 100%;
+            border: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .place-image {
+            width: 100%;
+            height: 360px;
+            background: #f3edf7;
+            overflow: hidden;
+        }
+        .place-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .place-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 18px rgba(0,0,0,.11);
+        }
+        .place-card .card-body {
+            padding: 24px 28px;
+        }
+        .place-card h3 {
+            font-size: 1.45rem;
+        }
+        .place-card .card-text {
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+        .district-section .row {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        .district-section .row > div {
+            width: 100%;
+        }
+        @media (max-width: 768px) {
+            .place-image { height: 240px; }
+            .place-card .card-body { padding: 18px; }
+        }
+        .place-card h3 {
+            color: #6a1b9a;
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+        .detail-heading {
+            color: #6a1b9a;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+        .place-points {
+            line-height: 1.8;
+            margin-bottom: 12px;
+            padding-left: 1.4rem;
+        }
+        .district-badge {
+            background: #f3e5f5;
+            color: #6a1b9a;
+            font-weight: 600;
+        }
+        .empty-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        /* Google Maps ขนาดเล็กซ้อนมุมขวาล่างของภาพ */
+        .place-image {
+            position: relative;
+        }
+        .place-map {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            width: 190px;
+            height: 132px;
+            z-index: 2;
+            background: #fff;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 14px rgba(0,0,0,.28);
+        }
+        .place-map iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .place-map-label {
+            position: absolute;
+            left: 5px;
+            top: 5px;
+            z-index: 3;
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: rgba(255,255,255,.94);
+            color: #6a1b9a;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+        @media (max-width: 768px) {
+            .place-map { width: 138px; height: 98px; right: 9px; bottom: 9px; }
+            .place-map-label { font-size: 10px; }
+        }
+    
+        /* ใช้ฟอนต์หลักจาก style.css และปรับ Bootstrap ให้เข้ากับธีม */
+        body {
+            --bs-body-color: #212121;
+            --bs-body-bg: #ffffff;
+        }
+        .place-card, .form-select, .form-text, .district-badge {
+            font-family: inherit;
+        }
+        .place-card, .form-select {
+            color: inherit;
+        }
+        .form-label { color: #6a1b9a; }
+        .form-select:focus {
+            border-color: #6a1b9a;
+            box-shadow: 0 0 0 .25rem rgba(106, 27, 154, .15);
+        }
+        .page-heading .text-secondary, .form-text {
+            color: #6a1b9a !important;
+        }
+        </style>
+
+<style>
+/* สีตัวอักษรร่วมกันทั้งเว็บไซต์ */
+body { color: #212121; }
+main, main p, main li, main .card-text, main input, main select, main textarea, main .place-card { color: #212121; }
+main h1, main h2, main h3, main h4, main h5, main h6, main label, main .district-badge, main .place-map-label, main .form-text, main .page-heading .text-secondary, main .login-description { color: #6a1b9a !important; }
+main .button, main .login-button, main .show-password { background-color: #6a1b9a; color: #ffffff; }
+header nav a { color: #ffffff; }
+header nav a:hover, header nav a[aria-current="page"] { background-color: #f3e5f5; color: #6a1b9a; }
+main .error-message { color: #721c24; }
+main .success-message, main .success-message p { color: #155724; }
+main input, main select, main button { font-family: inherit; }
+</style>
+<style>
+main a.btn[href="plan.html"] {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #6a1b9a;
+    --bs-btn-border-color: #6a1b9a;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #55157c;
+    --bs-btn-hover-border-color: #55157c;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #55157c;
+    --bs-btn-active-border-color: #55157c;
+    --bs-btn-focus-shadow-rgb: 106, 27, 154;
+    color: #fff;
+}
+</style>
+</head>
+
+<body>
+<header>
+    <p class="site-name">เที่ยวบ้านเรา</p>
+    <nav aria-label="เมนูหลัก">
+        <ul>
+            <li><a href="index.html">หน้าแรก</a></li>
+            <li><a href="places.html" aria-current="page">ที่เที่ยว</a></li>
+            <li><a href="food.html">อาหาร</a></li>
+            <li><a href="plan.html">วางแผนเที่ยว</a></li>
+            <li><a href="travel.html">ข้อมูลการเดินทาง</a></li>
+            <li><a href="login.html">เข้าสู่ระบบ</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+    <div class="page-heading">
+        <h1>แหล่งท่องเที่ยวจังหวัดประจวบคีรีขันธ์</h1>
+        <p class="text-secondary mb-0">เลือกอำเภอเพื่อค้นหาและดูสถานที่ท่องเที่ยวที่น่าสนใจ</p>
+    </div>
+
+    <!-- ช่องค้นหาแบบเลือกอำเภอด้วย Bootstrap -->
+    <div class="search-panel">
+        <label for="districtSelect" class="form-label fw-bold">ค้นหาตามอำเภอ</label>
+        <select id="districtSelect" class="form-select form-select-lg">
+            <option value="all">แสดงทุกอำเภอ</option>
+            <option value="hua-hin">อำเภอหัวหิน</option>
+            <option value="pran-buri">อำเภอปราณบุรี</option>
+            <option value="sam-roi-yot">อำเภอสามร้อยยอด</option>
+            <option value="kui-buri">อำเภอกุยบุรี</option>
+            <option value="mueang">อำเภอเมืองประจวบคีรีขันธ์</option>
+            <option value="thap-sakae">อำเภอทับสะแก</option>
+            <option value="bang-saphan">อำเภอบางสะพาน</option>
+            <option value="bang-saphan-noi">อำเภอบางสะพานน้อย</option>
+        </select>
+        <div class="form-text">เมื่อเลือกอำเภอ ระบบจะแสดงเฉพาะสถานที่ท่องเที่ยวในอำเภอนั้น</div>
+    </div>
+
+    <!-- ใส่รูปภาพในโฟลเดอร์ images โดยตั้งชื่อไฟล์ตามชื่อสถานที่ เช่น images/ชายหาดหัวหิน.jpg -->
+    <div id="districtContainer">
+<section class="district-section" data-district="hua-hin">
+      <h2 class="district-title">1. อำเภอหัวหิน</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/ชายหาดหัวหิน.jpg" alt="ชายหาดหัวหิน" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+              <h3>ชายหาดหัวหิน</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">ชายหาดหัวหินเป็นแหล่งท่องเที่ยวทางทะเลที่มีชื่อเสียงมายาวนานของจังหวัดประจวบคีรีขันธ์ มีชายฝั่งทอดยาวและมีบรรยากาศที่เหมาะสำหรับการพักผ่อน บริเวณโดยรอบมีโรงแรม รีสอร์ต ร้านอาหาร และสิ่งอำนวยความสะดวกสำหรับนักท่องเที่ยวจำนวนมาก</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชายหาดทอดยาว เหมาะสำหรับเดินเล่นและพักผ่อน</li><li>ชมวิวทะเลและพระอาทิตย์ขึ้นในช่วงเช้า</li><li>มีกิจกรรมขี่ม้าริมชายหาด</li><li>มีร้านอาหารและที่พักตั้งอยู่ใกล้ชายฝั่ง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นหนึ่งในสถานที่ท่องเที่ยวที่มีชื่อเสียงมากที่สุดของหัวหิน นักท่องเที่ยวนิยมเดินทางมาพักผ่อนในช่วงวันหยุดและช่วงเทศกาล เหมาะสำหรับครอบครัว คู่รัก และกลุ่มเพื่อน</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/สถานีรถไฟหัวหิน.jpg" alt="สถานีรถไฟหัวหิน" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+              <h3>สถานีรถไฟหัวหิน</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">สถานีรถไฟหัวหินเป็นสถานีรถไฟเก่าแก่ที่มีความสำคัญต่อการเดินทางและการพัฒนาเมืองหัวหินในอดีต มีเอกลักษณ์ทางสถาปัตยกรรมที่โดดเด่น โดยเฉพาะอาคารสถานีและพลับพลาพระมงกุฎเกล้าฯ ซึ่งเป็นสิ่งก่อสร้างที่มีคุณค่าทางประวัติศาสตร์</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>อาคารสถานีรถไฟที่มีสถาปัตยกรรมสวยงาม</li><li>พลับพลาพระมงกุฎเกล้าฯ</li><li>จุดถ่ายภาพยอดนิยมของนักท่องเที่ยว</li><li>เรียนรู้เรื่องราวการเดินทางด้วยรถไฟในอดีต</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแลนด์มาร์กสำคัญของหัวหินที่นักท่องเที่ยวมักแวะมาเยี่ยมชมและถ่ายภาพ เนื่องจากมีความสวยงามและสะท้อนเอกลักษณ์ของเมืองหัวหินได้เป็นอย่างดี</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/เขาตะเกียบ.jpg" alt="เขาตะเกียบ" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+              <h3>เขาตะเกียบ</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">เขาตะเกียบเป็นภูเขาที่ตั้งอยู่บริเวณชายฝั่งทางตอนใต้ของหัวหิน มีลักษณะเป็นภูเขายื่นออกไปในทะเลและเป็นที่ตั้งของวัดเขาตะเกียบ นักท่องเที่ยวสามารถเดินทางขึ้นไปชมทัศนียภาพของทะเลและชายหาดหัวหินจากมุมสูงได้</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>จุดชมวิวทะเลและชายหาดหัวหิน</li><li>วัดเขาตะเกียบและพระพุทธรูป</li><li>ทิวทัศน์ภูเขาที่อยู่ติดกับทะเล</li><li>บรรยากาศชายฝั่งที่เหมาะกับการถ่ายภาพ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นสถานที่ท่องเที่ยวที่ได้รับความนิยมจากนักท่องเที่ยวที่ต้องการชมวิวทะเลจากมุมสูง รวมถึงผู้ที่สนใจสถานที่ท่องเที่ยวทางศาสนาและธรรมชาติ</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อุทยานราชภักดิ์.jpg" alt="อุทยานราชภักดิ์" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอหัวหิน</span>
+              <h3>อุทยานราชภักดิ์</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อุทยานราชภักดิ์เป็นสถานที่สำคัญทางประวัติศาสตร์ที่จัดสร้างขึ้นเพื่อเทิดพระเกียรติพระมหากษัตริย์ไทยในอดีตจำนวน 7 พระองค์ ภายในมีพระบรมราชานุสาวรีย์ขนาดใหญ่เรียงรายอยู่บนพื้นที่กว้างขวาง พร้อมพื้นที่สำหรับเรียนรู้เรื่องราวประวัติศาสตร์ไทย</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>พระบรมราชานุสาวรีย์พระมหากษัตริย์ 7 พระองค์</li><li>ประติมากรรมสำริดขนาดใหญ่</li><li>สถาปัตยกรรมและการจัดพื้นที่อย่างเป็นระเบียบ</li><li>เป็นแหล่งเรียนรู้ประวัติศาสตร์ไทย</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นสถานที่ที่ได้รับความสนใจจากนักท่องเที่ยวที่ชื่นชอบประวัติศาสตร์ไทย รวมถึงกลุ่มนักเรียนและนักศึกษาที่เดินทางมาทัศนศึกษา</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="pran-buri">
+      <h2 class="district-title">2. อำเภอปราณบุรี</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/วนอุทยานปราณบุรี.jpg" alt="วนอุทยานปราณบุรี" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+              <h3>วนอุทยานปราณบุรี</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">วนอุทยานปราณบุรีเป็นแหล่งท่องเที่ยวทางธรรมชาติที่มีความสำคัญด้านการอนุรักษ์ป่าชายเลน ตั้งอยู่บริเวณปากน้ำปราณบุรี ภายในมีระบบนิเวศที่อุดมสมบูรณ์และเป็นแหล่งอาศัยของสัตว์น้ำและสัตว์ป่าหลายชนิด</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>สะพานไม้สำหรับเดินชมป่าชายเลน</li><li>หอชมวิวธรรมชาติ</li><li>ศึกษาระบบนิเวศและพันธุ์ไม้ป่าชายเลน</li><li>ชมปู ปลา และนกที่อาศัยอยู่ในพื้นที่</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมจากครอบครัว นักเรียน นักศึกษา และนักท่องเที่ยวที่สนใจธรรมชาติ เนื่องจากสามารถเดินชมป่าชายเลนและเรียนรู้ระบบนิเวศได้ในสถานที่เดียว</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดเขากะโหลก.jpg" alt="หาดเขากะโหลก" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+              <h3>หาดเขากะโหลก</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดเขากะโหลกเป็นชายหาดที่ตั้งอยู่บริเวณเชิงเขากะโหลก มีลักษณะเด่นคือภูเขาหินที่มีรูปร่างแปลกตาและตั้งอยู่ใกล้ทะเล ทำให้เกิดทัศนียภาพที่สวยงามและแตกต่างจากชายหาดทั่วไป</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ภูเขาหินกะโหลกที่มีรูปร่างเป็นเอกลักษณ์</li><li>ชายหาดและทิวทัศน์ทะเล</li><li>จุดถ่ายภาพธรรมชาติ</li><li>ร้านอาหารและที่พักบริเวณใกล้เคียง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นจุดเช็กอินที่ได้รับความนิยมในกลุ่มนักท่องเที่ยวที่ชอบทะเลและการถ่ายภาพ โดยเฉพาะผู้ที่ต้องการพักผ่อนในบรรยากาศที่ไม่พลุกพล่านเท่าหัวหิน</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/ปากน้ำปราณบุรี.jpg" alt="ปากน้ำปราณบุรี" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+              <h3>ปากน้ำปราณบุรี</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">ปากน้ำปราณบุรีเป็นพื้นที่ชายฝั่งทะเลและชุมชนประมงที่มีความสำคัญต่อเศรษฐกิจท้องถิ่น มีทั้งชายหาด ท่าเรือประมง ร้านอาหารทะเล และที่พักสำหรับนักท่องเที่ยว บรรยากาศโดยรวมเหมาะกับผู้ที่ต้องการพักผ่อนริมทะเล</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชมวิถีชีวิตชาวประมง</li><li>รับประทานอาหารทะเลสดจากชุมชน</li><li>ชมวิวทะเลและพระอาทิตย์ขึ้น</li><li>มีร้านอาหารและคาเฟ่ริมทะเล</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมจากนักท่องเที่ยวที่ชอบบรรยากาศชายทะเลแบบเรียบง่าย รวมถึงผู้ที่ต้องการรับประทานอาหารทะเลและพักผ่อนใกล้ธรรมชาติ</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดคุ้งทราย.jpg" alt="หาดคุ้งทราย" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอปราณบุรี</span>
+              <h3>หาดคุ้งทราย</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดคุ้งทรายเป็นแหล่งท่องเที่ยวชายทะเลในพื้นที่ปราณบุรีที่มีบรรยากาศค่อนข้างสงบ เหมาะสำหรับผู้ที่ต้องการหลีกหนีความวุ่นวายและใช้เวลาพักผ่อนกับธรรมชาติริมชายฝั่ง</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชายหาดและทัศนียภาพทะเล</li><li>บรรยากาศที่เหมาะกับการพักผ่อน</li><li>เหมาะสำหรับการเดินเล่นและถ่ายภาพ</li><li>สัมผัสบรรยากาศชายฝั่งที่เป็นธรรมชาติ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เหมาะกับนักท่องเที่ยวที่ชอบชายหาดเงียบสงบและการท่องเที่ยวแบบไม่เร่งรีบ ความนิยมอยู่ในกลุ่มผู้ที่รู้จักแหล่งท่องเที่ยวในท้องถิ่น</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="sam-roi-yot">
+      <h2 class="district-title">3. อำเภอสามร้อยยอด</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/ถ้ำพระยานคร.jpg" alt="ถ้ำพระยานคร" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+              <h3>ถ้ำพระยานคร</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">ถ้ำพระยานครตั้งอยู่ภายในอุทยานแห่งชาติเขาสามร้อยยอด เป็นถ้ำขนาดใหญ่ที่มีความสวยงามทางธรรมชาติ ภายในถ้ำมีพระที่นั่งคูหาคฤหาสน์ ซึ่งสร้างขึ้นในสมัยรัชกาลที่ 5 เพื่อเป็นที่ระลึกในการเสด็จประพาส โดยมีปล่องถ้ำเปิดรับแสงธรรมชาติจากด้านบน</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>พระที่นั่งคูหาคฤหาสน์ภายในถ้ำ</li><li>แสงอาทิตย์ที่ส่องผ่านปล่องถ้ำ</li><li>หินงอกหินย้อยและโครงสร้างถ้ำ</li><li>เส้นทางเดินชมธรรมชาติระหว่างทาง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นหนึ่งในสถานที่ท่องเที่ยวที่มีชื่อเสียงมากที่สุดของจังหวัด นักท่องเที่ยวนิยมเดินทางมาชมความงดงามของพระที่นั่งและถ่ายภาพแสงธรรมชาติภายในถ้ำ</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อุทยานแห่งชาติเขาสามร้อยยอด.jpg" alt="อุทยานแห่งชาติเขาสามร้อยยอด" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+              <h3>อุทยานแห่งชาติเขาสามร้อยยอด</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อุทยานแห่งชาติเขาสามร้อยยอดเป็นอุทยานแห่งชาติที่มีความโดดเด่นด้านภูมิประเทศและระบบนิเวศ ประกอบด้วยภูเขาหินปูน พื้นที่ชุ่มน้ำ ป่าชายเลน ถ้ำ และชายหาด เป็นแหล่งอนุรักษ์ทรัพยากรธรรมชาติที่สำคัญของประเทศไทย</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ภูเขาหินปูนรูปร่างสวยงาม</li><li>แหล่งท่องเที่ยวถ้ำและชายหาด</li><li>พื้นที่ชุ่มน้ำและแหล่งดูนก</li><li>เส้นทางศึกษาธรรมชาติ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมสูงในกลุ่มนักท่องเที่ยวที่ชอบการผจญภัย การถ่ายภาพ และการศึกษาธรรมชาติ เป็นสถานที่ที่สามารถทำกิจกรรมท่องเที่ยวได้หลากหลาย</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดแหลมศาลา.jpg" alt="หาดแหลมศาลา" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+              <h3>หาดแหลมศาลา</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดแหลมศาลาเป็นชายหาดที่ตั้งอยู่ภายในอุทยานแห่งชาติเขาสามร้อยยอด มีลักษณะเป็นชายหาดที่โอบล้อมด้วยภูเขาและธรรมชาติที่อุดมสมบูรณ์ มีบรรยากาศเงียบสงบและเป็นจุดเริ่มต้นของเส้นทางเดินไปยังถ้ำพระยานคร</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชายหาดทรายขาวและน้ำทะเล</li><li>ภูเขาล้อมรอบชายหาด</li><li>บรรยากาศเหมาะสำหรับการพักผ่อน</li><li>เป็นจุดเริ่มต้นเดินทางไปถ้ำพระยานคร</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นที่นิยมในกลุ่มนักท่องเที่ยวที่เดินทางมาถ้ำพระยานคร รวมถึงผู้ที่ชื่นชอบชายหาดที่มีธรรมชาติสวยงามและไม่พลุกพล่าน</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/บึงบัวสามร้อยยอด.jpg" alt="บึงบัวสามร้อยยอด" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอสามร้อยยอด</span>
+              <h3>บึงบัวสามร้อยยอด</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">บึงบัวสามร้อยยอดเป็นพื้นที่ชุ่มน้ำขนาดใหญ่ที่ตั้งอยู่ภายในอุทยานแห่งชาติเขาสามร้อยยอด เป็นแหล่งอาศัยของนกและสิ่งมีชีวิตหลากหลายชนิด มีภูเขาหินปูนเป็นฉากหลัง ทำให้เกิดทัศนียภาพที่สวยงามและเป็นเอกลักษณ์</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>สะพานไม้ทอดยาวผ่านพื้นที่ชุ่มน้ำ</li><li>ชมดอกบัวและพืชน้ำตามฤดูกาล</li><li>ชมนกและสัตว์ที่อาศัยอยู่ในพื้นที่</li><li>วิวภูเขาหินปูนที่ล้อมรอบพื้นที่</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นสถานที่ยอดนิยมในกลุ่มนักถ่ายภาพ นักดูนก และผู้ที่ชื่นชอบธรรมชาติ เหมาะสำหรับการท่องเที่ยวเชิงอนุรักษ์และการเรียนรู้ระบบนิเวศพื้นที่ชุ่มน้ำ</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="kui-buri">
+      <h2 class="district-title">4. อำเภอกุยบุรี</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อุทยานแห่งชาติกุยบุรี.jpg" alt="อุทยานแห่งชาติกุยบุรี" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+              <h3>อุทยานแห่งชาติกุยบุรี</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อุทยานแห่งชาติกุยบุรีเป็นพื้นที่อนุรักษ์ธรรมชาติที่มีความอุดมสมบูรณ์ของป่าไม้และสัตว์ป่า มีความสำคัญต่อระบบนิเวศของจังหวัดประจวบคีรีขันธ์ เป็นแหล่งอาศัยของสัตว์ป่าหลายชนิด โดยเฉพาะช้างป่าและกระทิง</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชมช้างป่าในถิ่นอาศัยตามธรรมชาติ</li><li>พบเห็นกระทิงและสัตว์ป่าชนิดต่าง ๆ</li><li>เรียนรู้ระบบนิเวศและการอนุรักษ์สัตว์ป่า</li><li>มีเส้นทางท่องเที่ยวชมสัตว์ป่าภายใต้การดูแลของเจ้าหน้าที่</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแหล่งท่องเที่ยวที่มีชื่อเสียงในกลุ่มผู้ชื่นชอบสัตว์ป่าและธรรมชาติ นักท่องเที่ยวจำนวนมากเดินทางมาเพื่อสัมผัสประสบการณ์ชมช้างป่าในธรรมชาติ โดยไม่ใช่การจัดแสดงสัตว์</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/จุดชมสัตว์ป่ากุยบุรี.jpg" alt="จุดชมสัตว์ป่ากุยบุรี" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+              <h3>จุดชมสัตว์ป่ากุยบุรี</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">จุดชมสัตว์ป่ากุยบุรีเป็นพื้นที่สำหรับนักท่องเที่ยวที่ต้องการชมสัตว์ป่าในธรรมชาติ ตั้งอยู่ภายในพื้นที่อุทยานแห่งชาติกุยบุรี มีการจัดการท่องเที่ยวโดยคำนึงถึงความปลอดภัยและการอนุรักษ์สิ่งแวดล้อม</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชมช้างป่าที่ออกมาหากินตามธรรมชาติ</li><li>ชมกระทิงและสัตว์ป่าชนิดอื่น</li><li>เรียนรู้วิถีชีวิตของสัตว์ป่า</li><li>มีเจ้าหน้าที่และผู้ให้บริการท้องถิ่นดูแลการเข้าชม</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมจากนักท่องเที่ยวทั้งชาวไทยและชาวต่างชาติ โดยเฉพาะผู้ที่ชื่นชอบการถ่ายภาพสัตว์ป่าและการท่องเที่ยวเชิงอนุรักษ์ ทั้งนี้การพบเห็นสัตว์ขึ้นอยู่กับธรรมชาติและช่วงเวลา</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/คลองเขาแดง.jpg" alt="คลองเขาแดง" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+              <h3>คลองเขาแดง</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">คลองเขาแดงเป็นแหล่งท่องเที่ยวทางธรรมชาติที่มีชื่อเสียงในพื้นที่อุทยานแห่งชาติเขาสามร้อยยอด มีลักษณะเป็นคลองที่ไหลผ่านบริเวณภูเขาหินปูนและพื้นที่ธรรมชาติ นักท่องเที่ยวสามารถนั่งเรือชมทัศนียภาพสองฝั่งคลองได้</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ล่องเรือชมภูเขาหินปูน</li><li>ชมธรรมชาติและป่าชายเลน</li><li>สังเกตนกและสัตว์ในพื้นที่</li><li>ชมวิถีชีวิตชุมชนบริเวณคลอง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นกิจกรรมที่ได้รับความสนใจจากนักท่องเที่ยวที่ชื่นชอบการล่องเรือและถ่ายภาพธรรมชาติ เหมาะสำหรับผู้ที่ต้องการสัมผัสบรรยากาศของพื้นที่ชุ่มน้ำและภูเขาหินปูน</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดบ่อนอก.jpg" alt="หาดบ่อนอก" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอกุยบุรี</span>
+              <h3>หาดบ่อนอก</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดบ่อนอกเป็นพื้นที่ชายฝั่งทะเลในเขตอำเภอกุยบุรี มีชุมชนท้องถิ่นตั้งอยู่บริเวณใกล้เคียงและมีบรรยากาศชายทะเลที่ค่อนข้างสงบ เหมาะสำหรับการพักผ่อนและชมวิถีชีวิตของชุมชนชายฝั่ง</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชมทิวทัศน์ชายฝั่งทะเล</li><li>สัมผัสวิถีชีวิตของชุมชนประมง</li><li>พักผ่อนและเดินเล่นบริเวณชายหาด</li><li>ชมบรรยากาศธรรมชาติริมทะเล</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เหมาะสำหรับนักท่องเที่ยวที่ต้องการเที่ยวทะเลในบรรยากาศเรียบง่ายและไม่พลุกพล่าน รวมถึงผู้ที่สนใจวิถีชีวิตของชุมชนท้องถิ่น</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="mueang">
+      <h2 class="district-title">5. อำเภอเมืองประจวบคีรีขันธ์</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อ่าวมะนาว.jpg" alt="อ่าวมะนาว" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+              <h3>อ่าวมะนาว</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อ่าวมะนาวเป็นชายหาดที่ตั้งอยู่ภายในพื้นที่กองบิน 5 มีลักษณะเป็นอ่าวโค้งที่มีภูเขาล้อมรอบ น้ำทะเลและชายหาดมีความสวยงาม เป็นหนึ่งในสถานที่พักผ่อนที่มีชื่อเสียงของอำเภอเมืองประจวบคีรีขันธ์</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชายหาดทรายและน้ำทะเล</li><li>วิวภูเขาที่อยู่บริเวณรอบอ่าว</li><li>ร้านอาหารและพื้นที่พักผ่อน</li><li>เป็นจุดชมวิวธรรมชาติที่สวยงาม</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมสูงจากนักท่องเที่ยวที่เดินทางมาเที่ยวตัวเมืองประจวบคีรีขันธ์ เป็นสถานที่ที่เหมาะสำหรับครอบครัวและกลุ่มเพื่อนที่ต้องการพักผ่อนริมทะเล</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/เขาช่องกระจก.jpg" alt="เขาช่องกระจก" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+              <h3>เขาช่องกระจก</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">เขาช่องกระจกเป็นภูเขาที่ตั้งอยู่ใกล้ใจกลางเมืองประจวบคีรีขันธ์ มีวัดธรรมิการามวรวิหารตั้งอยู่บริเวณยอดเขา มีบันไดสำหรับเดินขึ้นไปชมทัศนียภาพของเมืองและอ่าวทะเลโดยรอบ</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>จุดชมวิวเมืองประจวบคีรีขันธ์จากมุมสูง</li><li>มองเห็นอ่าวประจวบ อ่าวน้อย และอ่าวมะนาว</li><li>สักการะพระบรมสารีริกธาตุภายในวัด</li><li>ชมวิวทะเลและภูเขาโดยรอบ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแลนด์มาร์กสำคัญของตัวเมืองที่นักท่องเที่ยวนิยมเดินทางมาชมวิวและถ่ายภาพ โดยเฉพาะช่วงเช้าที่อากาศไม่ร้อนมาก</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/เขาล้อมหมวก.jpg" alt="เขาล้อมหมวก" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+              <h3>เขาล้อมหมวก</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">เขาล้อมหมวกเป็นภูเขาหินปูนที่ตั้งอยู่ภายในพื้นที่กองบิน 5 มีลักษณะภูเขาสูงใกล้ชายทะเล เป็นแหล่งท่องเที่ยวที่มีชื่อเสียงด้านกิจกรรมเดินขึ้นเขาและชมวิวทิวทัศน์ของอ่าวมะนาวและพื้นที่โดยรอบ</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ทัศนียภาพของทะเลและภูเขาจากมุมสูง</li><li>ลักษณะภูเขาหินปูนที่โดดเด่น</li><li>ชมวิวอ่าวมะนาวและแนวชายฝั่ง</li><li>เป็นแหล่งท่องเที่ยวสำหรับผู้ชื่นชอบธรรมชาติ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นที่นิยมในกลุ่มนักท่องเที่ยวที่ชอบการเดินเขาและกิจกรรมกลางแจ้ง อย่างไรก็ตาม การขึ้นชมต้องตรวจสอบช่วงเวลาเปิดให้เข้าชมและปฏิบัติตามข้อกำหนดของกองบิน 5</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/พิพิธภัณฑ์สัตว์น้ำหว้ากอ.jpg" alt="พิพิธภัณฑ์สัตว์น้ำหว้ากอ" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอเมืองประจวบคีรีขันธ์</span>
+              <h3>พิพิธภัณฑ์สัตว์น้ำหว้ากอ</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">พิพิธภัณฑ์สัตว์น้ำหว้ากอเป็นแหล่งเรียนรู้เกี่ยวกับสัตว์น้ำและระบบนิเวศทางทะเล ตั้งอยู่ภายในบริเวณอุทยานวิทยาศาสตร์พระจอมเกล้า ณ หว้ากอ มีการจัดแสดงสิ่งมีชีวิตทางน้ำหลากหลายชนิด เพื่อให้ความรู้เกี่ยวกับธรรมชาติและสิ่งแวดล้อม</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ตู้จัดแสดงสัตว์น้ำหลากหลายชนิด</li><li>เรียนรู้ระบบนิเวศทางทะเล</li><li>ศึกษาความหลากหลายของสิ่งมีชีวิตในน้ำ</li><li>นิทรรศการเกี่ยวกับทรัพยากรทางทะเล</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแหล่งท่องเที่ยวที่ได้รับความสนใจจากครอบครัว นักเรียน และนักศึกษา เหมาะสำหรับการทัศนศึกษาและการเรียนรู้เกี่ยวกับสิ่งมีชีวิตทางทะเล</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="thap-sakae">
+      <h2 class="district-title">6. อำเภอทับสะแก</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อุทยานแห่งชาติน้ำตกห้วยยาง.jpg" alt="อุทยานแห่งชาติน้ำตกห้วยยาง" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+              <h3>อุทยานแห่งชาติน้ำตกห้วยยาง</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อุทยานแห่งชาติน้ำตกห้วยยางเป็นพื้นที่อนุรักษ์ธรรมชาติที่มีภูเขา ป่าไม้ และแหล่งต้นน้ำที่สำคัญ มีน้ำตกห้วยยางเป็นแหล่งท่องเที่ยวหลัก โดยน้ำตกมีหลายชั้นและไหลผ่านโขดหินท่ามกลางธรรมชาติที่ร่มรื่น</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>น้ำตกหลายชั้นที่เกิดขึ้นตามธรรมชาติ</li><li>ป่าไม้และพืชพรรณที่อุดมสมบูรณ์</li><li>บรรยากาศเย็นสบายและร่มรื่น</li><li>เส้นทางศึกษาธรรมชาติและชมทิวทัศน์</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมในกลุ่มนักท่องเที่ยวที่ชอบน้ำตกและธรรมชาติ เหมาะสำหรับครอบครัวและผู้ที่ต้องการเปลี่ยนบรรยากาศจากการท่องเที่ยวทะเล</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อุทยานแห่งชาติหาดวนกร.jpg" alt="อุทยานแห่งชาติหาดวนกร" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+              <h3>อุทยานแห่งชาติหาดวนกร</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อุทยานแห่งชาติหาดวนกรเป็นแหล่งท่องเที่ยวทางทะเลที่มีความโดดเด่นด้านชายหาดและป่าสน ตั้งอยู่ในพื้นที่อำเภอทับสะแก มีชายหาดทอดยาวและแนวต้นสนที่เรียงรายตลอดชายฝั่ง ทำให้มีบรรยากาศร่มรื่นและเหมาะสำหรับการพักผ่อน</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชายหาดทอดยาวและมีความเป็นธรรมชาติ</li><li>แนวต้นสนที่เรียงรายริมชายฝั่ง</li><li>จุดพักผ่อนและชมวิวทะเล</li><li>พื้นที่กางเต็นท์และกิจกรรมท่องเที่ยวธรรมชาติ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นที่นิยมในกลุ่มครอบครัวและนักท่องเที่ยวที่ชอบการพักผ่อนแบบใกล้ชิดธรรมชาติ โดยเฉพาะผู้ที่ชื่นชอบบรรยากาศชายหาดที่ไม่พลุกพล่าน</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดทับสะแก.jpg" alt="หาดทับสะแก" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+              <h3>หาดทับสะแก</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดทับสะแกเป็นแหล่งท่องเที่ยวชายทะเลที่มีบรรยากาศสงบ มีแนวชายฝั่งที่ทอดยาวและมีชุมชนท้องถิ่นตั้งอยู่บริเวณใกล้เคียง เป็นสถานที่เหมาะสำหรับผู้ที่ต้องการพักผ่อนและสัมผัสวิถีชีวิตของคนในพื้นที่</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชมวิวทะเลและชายฝั่ง</li><li>บรรยากาศเงียบสงบ</li><li>สัมผัสวิถีชีวิตชุมชนชายทะเล</li><li>ชมทิวทัศน์ต้นมะพร้าวบริเวณชายฝั่ง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เหมาะสำหรับนักท่องเที่ยวที่ชื่นชอบการพักผ่อนในสถานที่ที่ไม่พลุกพล่านมากนัก และผู้ที่ต้องการสัมผัสบรรยากาศทะเลแบบท้องถิ่น</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/สวนมะพร้าวทับสะแก.jpg" alt="สวนมะพร้าวทับสะแก" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอทับสะแก</span>
+              <h3>สวนมะพร้าวทับสะแก</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">สวนมะพร้าวทับสะแกเป็นแหล่งเรียนรู้ด้านการเกษตรที่สะท้อนเอกลักษณ์ของอำเภอทับสะแก ซึ่งมีชื่อเสียงด้านการปลูกมะพร้าว โดยมะพร้าวเป็นพืชเศรษฐกิจที่สำคัญและเป็นแหล่งสร้างรายได้ให้แก่เกษตรกรในพื้นที่</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>เรียนรู้วิธีการปลูกและดูแลต้นมะพร้าว</li><li>ชมกระบวนการเก็บเกี่ยวผลผลิต</li><li>เรียนรู้การแปรรูปผลิตภัณฑ์จากมะพร้าว</li><li>เลือกซื้อผลิตภัณฑ์และสินค้าท้องถิ่น</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแหล่งท่องเที่ยวที่เหมาะกับผู้สนใจการเกษตรและการท่องเที่ยวชุมชน โดยเฉพาะนักเรียนและนักศึกษาที่ต้องการเรียนรู้เกี่ยวกับพืชเศรษฐกิจของจังหวัด</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="bang-saphan">
+      <h2 class="district-title">7. อำเภอบางสะพาน</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดบ้านกรูด.jpg" alt="หาดบ้านกรูด" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+              <h3>หาดบ้านกรูด</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดบ้านกรูดเป็นชายหาดที่มีชื่อเสียงของอำเภอบางสะพาน มีแนวชายฝั่งทอดยาวและมีบรรยากาศเงียบสงบ บริเวณชายหาดมีต้นมะพร้าวและที่พักสำหรับนักท่องเที่ยว อีกทั้งยังสามารถมองเห็นเขาธงชัยซึ่งเป็นภูเขาสำคัญของพื้นที่ได้อีกด้วย</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ชายหาดทรายที่ทอดยาว</li><li>วิวทะเลและภูเขาธงชัย</li><li>ชมพระอาทิตย์ขึ้นบริเวณชายฝั่ง</li><li>ร้านอาหารทะเลและที่พักริมชายหาด</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นหนึ่งในชายหาดที่มีชื่อเสียงของจังหวัดประจวบคีรีขันธ์ ได้รับความนิยมจากนักท่องเที่ยวที่ต้องการพักผ่อนริมทะเลในบรรยากาศสงบ เหมาะสำหรับครอบครัวและคู่รัก</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/พระมหาธาตุเจดีย์ภักดีประกาศ.jpg" alt="พระมหาธาตุเจดีย์ภักดีประกาศ" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+              <h3>พระมหาธาตุเจดีย์ภักดีประกาศ</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">พระมหาธาตุเจดีย์ภักดีประกาศตั้งอยู่บนเขาธงชัย ภายในบริเวณวัดทางสาย เป็นเจดีย์ที่สร้างขึ้นเพื่อเฉลิมพระเกียรติพระบาทสมเด็จพระเจ้าอยู่หัวรัชกาลที่ 9 มีสถาปัตยกรรมที่งดงามและโดดเด่น สามารถมองเห็นทัศนียภาพของทะเลและชายหาดบ้านกรูดได้จากบริเวณวัด</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>เจดีย์สีขาวขนาดใหญ่ที่มีสถาปัตยกรรมโดดเด่น</li><li>งานตกแต่งภายในที่มีความประณีต</li><li>จุดชมวิวทะเลบนเขาธงชัย</li><li>สถานที่สำคัญทางพระพุทธศาสนา</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแลนด์มาร์กสำคัญของอำเภอบางสะพาน นักท่องเที่ยวนิยมเดินทางมาสักการะและชมสถาปัตยกรรม รวมถึงถ่ายภาพวิวทะเลจากบริเวณวัด</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/อ่าวบ่อทองหลาง.jpg" alt="อ่าวบ่อทองหลาง" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+              <h3>อ่าวบ่อทองหลาง</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">อ่าวบ่อทองหลางเป็นชายหาดขนาดเล็กที่มีลักษณะเป็นอ่าวโค้ง มีภูมิทัศน์ที่สวยงามและน้ำทะเลที่ค่อนข้างสงบในช่วงสภาพอากาศเหมาะสม บริเวณโดยรอบมีโขดหินและชายหาดที่เป็นเอกลักษณ์ เหมาะสำหรับการพักผ่อนและชมธรรมชาติ</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>รูปร่างอ่าวโค้งที่มีเอกลักษณ์</li><li>น้ำทะเลและชายหาดที่สวยงาม</li><li>โขดหินและทิวทัศน์ชายฝั่ง</li><li>ร้านอาหารและพื้นที่พักผ่อนบริเวณใกล้เคียง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นสถานที่ท่องเที่ยวที่ได้รับความสนใจจากนักท่องเที่ยวที่ชื่นชอบชายหาดขนาดเล็กและบรรยากาศเป็นส่วนตัว เหมาะสำหรับการพักผ่อนและถ่ายภาพ</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/ถ้ำเขาม้าร้อง.jpg" alt="ถ้ำเขาม้าร้อง" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพาน</span>
+              <h3>ถ้ำเขาม้าร้อง</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">ถ้ำเขาม้าร้องเป็นแหล่งท่องเที่ยวทางธรรมชาติที่มีลักษณะเป็นถ้ำภายในภูเขาหินปูน ภายในถ้ำมีหินงอกหินย้อยที่เกิดขึ้นตามกระบวนการทางธรรมชาติ เป็นสถานที่ที่มีความน่าสนใจด้านธรณีวิทยาและการศึกษาธรรมชาติ</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>หินงอกหินย้อยภายในถ้ำ</li><li>โครงสร้างและลักษณะทางธรณีวิทยา</li><li>บรรยากาศธรรมชาติภายในภูเขา</li><li>เรียนรู้การเกิดถ้ำและปรากฏการณ์ทางธรรมชาติ</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เหมาะสำหรับนักท่องเที่ยวที่สนใจธรรมชาติและการสำรวจถ้ำ รวมถึงผู้ที่ต้องการเรียนรู้เกี่ยวกับลักษณะทางธรณีวิทยาของพื้นที่</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+<section class="district-section" data-district="bang-saphan-noi">
+      <h2 class="district-title">8. อำเภอบางสะพานน้อย</h2>
+      <div class="row g-3">
+        <div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/เกาะทะลุ.jpg" alt="เกาะทะลุ" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+              <h3>เกาะทะลุ</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">เกาะทะลุเป็นเกาะท่องเที่ยวทางทะเลที่มีชื่อเสียงของอำเภอบางสะพานน้อย มีลักษณะเด่นคือภูเขาหินที่มีช่องทะลุบริเวณเกาะ รายล้อมด้วยน้ำทะเลสีฟ้าและชายหาดทรายขาว อีกทั้งยังมีระบบนิเวศทางทะเลและแนวปะการังที่มีความหลากหลาย</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ช่องหินธรรมชาติที่เป็นเอกลักษณ์ของเกาะ</li><li>ชายหาดทรายขาวและน้ำทะเลใส</li><li>แนวปะการังและปลาทะเลหลากหลายชนิด</li><li>กิจกรรมดำน้ำชมธรรมชาติใต้ทะเล</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นหนึ่งในแหล่งท่องเที่ยวทางทะเลที่มีชื่อเสียงของจังหวัดประจวบคีรีขันธ์ ได้รับความนิยมจากนักท่องเที่ยวที่ชื่นชอบการดำน้ำและพักผ่อนบนเกาะ</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดเกาะทะลุ.jpg" alt="หาดเกาะทะลุ" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+              <h3>หาดเกาะทะลุ</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดเกาะทะลุเป็นชายหาดที่ตั้งอยู่บนเกาะทะลุ มีลักษณะเป็นชายหาดทรายขาวที่โอบล้อมด้วยธรรมชาติและน้ำทะเลสีฟ้าใส บรรยากาศโดยรอบมีความร่มรื่นและเหมาะสำหรับการพักผ่อน</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>หาดทรายขาวและน้ำทะเลสีฟ้า</li><li>ทิวทัศน์ของเกาะและภูเขา</li><li>จุดพักผ่อนริมชายหาด</li><li>สามารถทำกิจกรรมทางทะเลตามเงื่อนไขของพื้นที่</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">ได้รับความนิยมจากนักท่องเที่ยวที่เดินทางมาเกาะทะลุ โดยเฉพาะผู้ที่ชื่นชอบการถ่ายภาพชายหาดและการพักผ่อนบนเกาะ</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/เกาะสิงห์และเกาะสังข์.jpg" alt="เกาะสิงห์และเกาะสังข์" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+              <h3>เกาะสิงห์และเกาะสังข์</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">เกาะสิงห์และเกาะสังข์เป็นเกาะขนาดเล็กบริเวณชายฝั่งบางสะพานน้อย มีภูมิทัศน์ทางทะเลที่สวยงามและเป็นส่วนหนึ่งของทรัพยากรธรรมชาติบริเวณอ่าวไทย เป็นพื้นที่ที่มีความน่าสนใจสำหรับผู้ที่ชื่นชอบธรรมชาติและระบบนิเวศใต้ทะเล</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>ทัศนียภาพของเกาะและทะเลโดยรอบ</li><li>ทรัพยากรทางทะเลและธรรมชาติใต้น้ำ</li><li>จุดท่องเที่ยวสำหรับกิจกรรมทางทะเล</li><li>ชมความสวยงามของแนวชายฝั่ง</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นแหล่งท่องเที่ยวที่ได้รับความสนใจในกลุ่มนักท่องเที่ยวที่ชื่นชอบทะเลและการดำน้ำ โดยมักเดินทางร่วมกับโปรแกรมท่องเที่ยวเกาะในบริเวณใกล้เคียง</p>
+            </div>
+          </article>
+        </div><div class="col-12">
+          <article class="card place-card">
+            <div class="place-image"><img src="images/หาดฝั่งแดง.jpg" alt="หาดฝั่งแดง" onerror="this.style.display='none'"></div>
+            <div class="card-body">
+              <span class="badge district-badge mb-2">อำเภอบางสะพานน้อย</span>
+              <h3>หาดฝั่งแดง</h3>
+              <h4 class="detail-heading">รายละเอียดสถานที่</h4>
+              <p class="card-text">หาดฝั่งแดงเป็นแหล่งท่องเที่ยวทางธรรมชาติที่มีลักษณะโดดเด่นด้วยหน้าผาดินสีแดงบริเวณริมทะเล ทำให้เกิดความแตกต่างของสีสันระหว่างหน้าผา ชายหาด และน้ำทะเล เป็นสถานที่ที่มีเอกลักษณ์และน่าสนใจสำหรับการท่องเที่ยวเชิงธรรมชาติ</p>
+              <h4 class="detail-heading">จุดที่น่าสนใจ</h4>
+              <ul class="place-points"><li>หน้าผาดินสีแดงที่เป็นเอกลักษณ์</li><li>ทัศนียภาพชายฝั่งทะเล</li><li>จุดถ่ายภาพธรรมชาติที่มีสีสันโดดเด่น</li><li>บรรยากาศสงบเหมาะสำหรับการพักผ่อน</li></ul>
+              <h4 class="detail-heading">ความนิยม</h4>
+              <p class="card-text mb-0">เป็นจุดท่องเที่ยวที่ได้รับความสนใจจากผู้ที่ชื่นชอบสถานที่แปลกตาและการถ่ายภาพธรรมชาติ เหมาะสำหรับผู้ที่ต้องการค้นหาแหล่งท่องเที่ยวที่มีเอกลักษณ์แตกต่างจากชายหาดทั่วไป</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="emptyMessage" class="empty-message">ไม่พบข้อมูลอำเภอที่เลือก</div>
+
+    <div class="text-center mt-4">
+        <a class="btn btn-primary btn-lg" href="plan.html">จัดแผนเที่ยวหนึ่งวัน</a>
+    </div>
+</main>
+
+<footer>
+    <p>นายณฐกร นาคประเสริฐ 67219100046 | ใบงานฝึกปฏิบัติวิชาการสร้างเว็บไซต์ทางธุรกิจ</p>
+</footer>
+
+<script>
+    const districtSelect = document.getElementById('districtSelect');
+    const districtSections = document.querySelectorAll('.district-section');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    districtSelect.addEventListener('change', function () {
+        const selectedDistrict = this.value;
+        let visibleCount = 0;
+
+        districtSections.forEach(function (section) {
+            const isVisible = selectedDistrict === 'all' ||
+                              section.dataset.district === selectedDistrict;
+
+            section.style.display = isVisible ? '' : 'none';
+
+            if (isVisible) {
+                visibleCount++;
+            }
+        });
+
+        emptyMessage.style.display = visibleCount === 0 ? 'block' : 'none';
+
+        // เลื่อนกลับไปยังส่วนรายการเมื่อเลือกอำเภอ
+        if (selectedDistrict !== 'all') {
+            const selectedSection = document.querySelector(
+                '.district-section[data-district="' + selectedDistrict + '"]'
+            );
+            if (selectedSection) {
+                selectedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    });
+</script>
+
+<script>
+    // สร้างแผนที่ Google Maps ให้แต่ละสถานที่โดยใช้ชื่อสถานที่และอำเภอ
+    document.querySelectorAll('.place-card').forEach(function (card) {
+        const imageBox = card.querySelector('.place-image');
+        const placeName = card.querySelector('.card-body h3')?.textContent.trim();
+        const districtName = card.querySelector('.district-badge')?.textContent.trim();
+        if (!imageBox || !placeName) return;
+
+        const searchText = placeName + ' ' + (districtName || '') + ' จังหวัดประจวบคีรีขันธ์ ประเทศไทย';
+        const encodedQuery = encodeURIComponent(searchText);
+        const mapBox = document.createElement('div');
+        mapBox.className = 'place-map';
+        mapBox.innerHTML =
+            '<span class="place-map-label">Google Maps</span>' +
+            '<iframe loading="lazy" title="แผนที่ ' + placeName.replace(/[&<>"']/g, '') + '" ' +
+            'referrerpolicy="no-referrer-when-downgrade" ' +
+            'src="https://maps.google.com/maps?q=' + encodedQuery + '&output=embed"></iframe>';
+        imageBox.appendChild(mapBox);
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+* {
+box-sizing: border-box;
+}
+body {
+margin: 0;
+font-family: system-ui, sans-serif;
+line-height: 1.65;
+color: #212121;        /*สีตัวอักษรที่แสดงผลในส่วนของเนื้อหาเว็บ*/
+background: #ede7f6;    /*สีพื้นหลังของตัวเว็บ*/
+}
+header, footer {
+padding: 1rem;
+color: #000000;  
+background: #9575cd;   /*สีพื้นหลังของส่วนหัวเว็บและท้ายเว็บ*/
+}
+.site-name {
+margin: 0 0 0.5rem;
+font-size: 1.25rem;
+font-weigth: bold;
+}
+nav ul {
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+margin: 0;
+padding: 0;
+list-style: none;
+}
+nav a {
+display: block;
+padding: 0.35rem 0.75rem;
+color: white;   /*สีตัวอักษรบนเมนู*/
+border-radius: 0.35rem;
+}
+nav a:hover, nav a[aria-current="page"] {
+background: #e1bee7;   /*พื้นหลังของเมนูเมื่อเอาเมาส์ไปวางชี้*/
+color: #174c3c;
+}
+a:focus-visible {
+outline: 3px solid #c67400;
+outline-offset: 3px;
+}
+main {
+width: min(92%, 56rem);
+margin: 2rem auto;
+}
+.card {
+margin: 1rem 0;
+padding: 1rem;
+border: 1px solid #d1e2d7;
+border-radius: 0.75rem;
+background: #e1bee7;  /*สีพื้นหลังของกรอบcard*/
+}
+img {
+display: block;
+max-width: 100%;
+heigth: auto;
+border-radius: 0.5rem;
+}
+.button {
+display: inline-block;
+padding: 0.6rem 1rem;
+border-radius: 0.35rem;
+background: #ab47bc;  /*สีของปุ่ม*/
+color: white;
+text-decoration: none;
+}
+
+.card ul ul {
+    list-style-type: circle;
+}
